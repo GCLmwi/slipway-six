@@ -71,8 +71,9 @@ small{color:var(--dim);font-size:14px}
 .bar{height:9px;background:rgba(244,239,226,.18);border-radius:5px;overflow:hidden;margin-top:10px}.bar u{display:block;height:100%;background:var(--ink);transform-origin:left;transform:scaleX(0)}#rev.hot{background:var(--red)}
 #tapebox{left:50%;bottom:26px;transform:translateX(-50%);width:230px;text-align:center;font-size:15px;color:var(--ink)}
 #say{left:0;right:0;top:23%;text-align:center}#msg{font-size:clamp(38px,6vw,64px);line-height:1;font-weight:700}#sub{font-size:20px}
-#brake{position:fixed;left:50%;top:41%;transform:translateX(-50%);padding:4px 20px;border-radius:6px;background:var(--red);font-weight:700;font-size:22px;opacity:0;transition:opacity .08s;pointer-events:none}
-[data-screen=race] #brake.on{opacity:1}
+/* See-through and up in the sky, so the warning never covers the road. On touch screens the brake button lights up too. */
+#brake{position:fixed;left:50%;top:25%;transform:translateX(-50%);padding:2px 16px;border-radius:6px;border:2px solid rgba(255,96,62,.75);color:rgba(255,226,216,.95);text-shadow:0 1px 5px rgba(0,0,0,.9);font-weight:700;font-size:20px;opacity:0;transition:opacity .08s;pointer-events:none}
+[data-screen=race] #brake.on{opacity:1}.telling #brake.on{opacity:0}
 /* The dash already shows speed, gear and revs. */
 body.cockpit:not(.touch) #go-fast{display:none}
 .rewinding #tape{background:#8fd3ff}
@@ -88,7 +89,7 @@ tr.me{background:var(--red);font-weight:700}
 .pads{display:none}
 .touch[data-screen=race] .pads{display:block}
 .pads button{position:fixed;width:84px;height:84px;border-radius:50%;border:2px solid rgba(244,239,226,.5);background:rgba(5,14,18,.45);font-weight:700;font-size:15px;user-select:none;-webkit-user-select:none;touch-action:none}
-.pads button.on{background:var(--red)}
+.pads button.on{background:rgba(226,64,27,.6)}.pads .b.ask{border-color:#ff603e;box-shadow:0 0 0 4px rgba(255,96,62,.45)}
 .pads .l{left:max(16px,env(safe-area-inset-left));bottom:22px}.pads .r{left:calc(max(16px,env(safe-area-inset-left)) + 98px);bottom:22px}
 .pads .g{right:max(16px,env(safe-area-inset-right));bottom:22px;width:100px;height:100px}.pads .b{right:calc(max(16px,env(safe-area-inset-right)) + 112px);bottom:22px}
 .pads .w{right:max(16px,env(safe-area-inset-right));bottom:136px;width:72px;height:72px}.pads .v{right:calc(max(16px,env(safe-area-inset-right)) + 84px);bottom:122px;width:66px;height:66px}
@@ -98,7 +99,7 @@ tr.me{background:var(--red);font-weight:700}
 .touch .keys{display:none}.touch .opt button{min-height:44px}
 @media(max-width:760px){#place b{font-size:56px}#place span{font-size:20px}#timer{font-size:30px}#field{width:150px;font-size:13px;top:64px}#map{width:130px;height:90px}#speed{font-size:54px}#go-fast{width:150px}#tapebox{width:150px;bottom:90px}#menu{padding-inline:22px}td{padding:6px 4px;font-size:14px}}
 /* Landscape phones: rewind and view sit under the clock, clear of the order and the pedals. Upright phones: speed goes above the steering pads, clear of the car. */
-@media(max-height:520px){#menu{gap:9px;padding-block:12px}#menu>p{display:none}.start{flex-direction:row!important;position:sticky;bottom:0}.start button{flex:1}h1{font-size:38px}.opt{gap:5px}.big{min-height:48px;flex:none}
+@media(max-height:520px){#brake{top:21%;font-size:15px;padding:0 11px;border-width:1.5px}#say{top:58px}#msg{font-size:24px}#sub{font-size:14px}#menu{gap:9px;padding-block:12px}#menu>p{display:none}.start{flex-direction:row!important;position:sticky;bottom:0}.start button{flex:1}h1{font-size:38px}.opt{gap:5px}.big{min-height:48px;flex:none}
 .touch #place b{font-size:56px}.touch #place span{font-size:20px}.touch #map{display:none}
 .touch #field{width:176px;font-size:13px}.touch #order li{padding:1px 8px}
 .touch #timer{font-size:32px}.pads .w{right:auto;left:max(16px,env(safe-area-inset-left));bottom:118px}.pads .v{right:auto;left:calc(max(16px,env(safe-area-inset-left)) + 98px);bottom:118px;width:72px;height:72px}
@@ -350,10 +351,10 @@ in vec3 vPos,vLine; out vec4 o; uniform vec4 uMe;   // where the car is along th
 void main(){
   float ahead=mod(vLine.y-uMe.x,uMe.z), show=smoothstep(5.,11.,ahead)*smoothstep(170.,90.,ahead); if(show<=0.) discard;
   float over=uMe.y/max(vLine.z,1.), slow=smoothstep(1.02,1.10,over), x=abs(vLine.x);
-  float p=(vLine.y+x*mix(1.5,0.,slow))/4.5, w=fwidth(p), fill=mix(.30,.52,slow), f=fract(p);
+  float p=(vLine.y+x*mix(1.5,0.,slow))/4.5, w=fwidth(p), fill=mix(.30,.36,slow), f=fract(p);
   float on=mix(smoothstep(0.,w,f)*smoothstep(fill+w,fill,f),fill,clamp(w*2.-.6,0.,1.))*smoothstep(1.,.86,x);
   vec3 c=mix(vec3(.10,.55,.95),mix(vec3(1.,.50,.05),vec3(1.,.07,.03),smoothstep(1.10,1.30,over)),slow);
-  o=vec4(fogged(c*1.15,vPos),on*show*mix(.62,.88,slow));
+  o=vec4(fogged(c*1.15,vPos),on*show*mix(.58,.40,slow));   // see-through, so the road still shows
 }`;
 // Names and numbers, cut from one picture and stuck on a car.
 GLSL.stickerVS = `#version 300 es
@@ -1042,7 +1043,8 @@ class Hands {
     addEventListener('blur', () => this.down.clear());
     for (const b of document.querySelectorAll('[data-pad]')) {
       const set = v => e => { e.preventDefault(); this.touch[b.dataset.pad] = v; b.classList.toggle('on', v); if (v && b.dataset.hit) this.hits[b.dataset.hit] = true; };
-      b.addEventListener('pointerdown', set(true)); for (const t of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(t, set(false)); b.addEventListener('contextmenu', e => e.preventDefault());
+      // A phone ties a finger to the first button it touches. Let go of that tie, so a thumb can slide from Left to Right without lifting.
+      b.addEventListener('pointerdown', e => { b.releasePointerCapture?.(e.pointerId); set(true)(e); }); if (!b.dataset.hit) b.addEventListener('pointerenter', e => { if (e.buttons) set(true)(e); }); for (const t of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(t, set(false)); b.addEventListener('contextmenu', e => e.preventDefault());
     }
   }
   // A pad that vanishes under a finger never reports the finger lifting.
@@ -1138,8 +1140,8 @@ class Game {
     else if (s.stall > 0 && !me.finished) { msg = 'Engine stalled'; sub = document.body.classList.contains('touch') ? 'It will catch as you slow. Hold Rewind to undo the hit' : 'It will catch as you slow. Hold R to undo the hit'; }
     else if (s.clock < 1.1 && s.phase === 1) { msg = 'Go'; sub = this.options.assists === 2 ? 'Hold the gas to go faster. Steer to overtake' : this.options.line ? 'Follow the arrows. Bars mean brake' : ''; }
     else if (s.wrongWay && !me.finished) { msg = 'Wrong way'; sub = document.body.classList.contains('touch') ? 'Turn round, or hold Rewind' : 'Turn round, or hold R'; }
-    if (msg !== this.msg || sub !== this.sub) { $('msg').textContent = this.msg = msg; $('sub').textContent = this.sub = sub; }
-    $('brake').classList.toggle('on', this.options.assists === 1 && s.phase === 1 && me.status === 0 && me.speed > s.advice * 1.03 && me.speed > 14);
+    if (msg !== this.msg || sub !== this.sub) { $('msg').textContent = this.msg = msg; $('sub').textContent = this.sub = sub; document.body.classList.toggle('telling', !!msg); }
+    const slow = this.options.assists === 1 && s.phase === 1 && me.status === 0 && me.speed > s.advice * 1.03 && me.speed > 14; $('brake').classList.toggle('on', slow); document.querySelector('.pads .b').classList.toggle('ask', slow);
     const over = me.finished || s.phase === 2 || me.dnf;
     if (over && me.finished && !this.cheered) { this.cheered = true; this.garage.cheer(); } else if (!over) this.cheered = false;
     if (over && this.screen === 'race') this.show('results'); else if (!over && this.screen === 'results') this.show('race');
