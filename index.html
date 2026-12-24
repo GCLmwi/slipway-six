@@ -46,7 +46,8 @@ small{color:var(--dim);font-size:14px}
 .pick span{display:flex;gap:7px;flex-wrap:wrap}
 .pick button{width:44px;height:44px;border-radius:50%;border:2px solid rgba(244,239,226,.35);font-weight:700;background:rgba(244,239,226,.10);font-size:15px;color:var(--ink)}
 .pick button[aria-pressed=true]{box-shadow:0 0 0 3px #071418,0 0 0 6px var(--ink)}
-.num b{min-width:52px;text-align:center;font-size:32px;line-height:44px;color:var(--ink)}#g-horn{width:auto;padding:0 18px;border-radius:22px}
+.num b{min-width:52px;text-align:center;font-size:32px;line-height:44px;color:var(--ink)}.pick button.wide{width:auto;padding:0 16px;border-radius:22px}
+.pair{display:flex;gap:26px}#g-end{gap:12px}#g-done{flex:1}#g-horn{min-height:54px}[hidden]{display:none!important}
 /* the driver */
 #cab{left:max(22px,env(safe-area-inset-left));top:172px;width:112px;text-align:center;pointer-events:auto}
 [data-screen=garage] #cab{display:block;left:auto;right:max(28px,env(safe-area-inset-right));top:max(24px,env(safe-area-inset-top));width:min(170px,22vw)}
@@ -106,7 +107,7 @@ tr.me{background:var(--red);font-weight:700}
 /* The garage and the driver on phones: upright, the car shows above the choices. Sideways, the driver sits beside Pause and the speed moves off the name plate. */
 @media(max-width:760px) and (orientation:portrait){#garage{inset:40% 0 0 0;padding:16px 22px 24px;gap:12px}#garage h2{display:none}.pick span{gap:6px;justify-content:space-between}.pick button{width:36px;height:36px}.num b{line-height:36px}#g-glow,.num{justify-content:flex-start!important}#g-glow{gap:12px!important}[data-screen=garage] #cab{width:92px;right:16px}
 [data-screen=race] #cab,[data-screen=pause] #cab{top:212px;width:92px}}
-@media(max-height:520px){#garage{width:min(400px,50%);padding:12px 22px;gap:9px}#garage h2{font-size:26px}.pick span{gap:5px}.pick button{width:36px;height:36px}.num b{line-height:36px}#g-done{position:sticky;bottom:0}
+@media(max-height:520px){#garage{width:min(400px,50%);padding:12px 22px;gap:9px}#garage h2{font-size:26px}.pick span{gap:5px}.pick button{width:36px;height:36px}.num b{line-height:36px}#g-end{position:sticky;bottom:-12px;margin:0 -22px;padding:8px 22px 12px;background:#08161b}#g-done,#g-horn{min-height:44px}.pair{gap:14px}
 [data-screen=race] #cab,[data-screen=pause] #cab{left:calc(max(16px,env(safe-area-inset-left)) + 184px);top:max(12px,env(safe-area-inset-top));width:62px}[data-screen=race] #driver-name{display:none}[data-screen=garage] #cab{width:96px}
 .touch #go-fast{right:calc(max(16px,env(safe-area-inset-right)) + 206px);transform:none;width:112px;text-align:right}.touch #speed{font-size:40px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -145,11 +146,12 @@ tr.me{background:var(--red);font-weight:700}
   <div class="pick">Paint<span id="g-main"></span></div>
   <div class="pick">Trim<span id="g-trim"></span></div>
   <div class="pick">Under-lights<span id="g-glow"></span></div>
-  <div class="pick">Number<span class="num"><button id="g-less" aria-label="Lower number">−</button><b id="g-number">6</b><button id="g-more" aria-label="Higher number">+</button><button id="g-horn">Horn</button></span></div>
+  <div class="pair"><div class="pick">Number<span class="num"><button id="g-less" aria-label="Lower number">−</button><b id="g-number">6</b><button id="g-more" aria-label="Higher number">+</button></span></div>
+  <div class="pick">Picture, stays on this device<span class="num"><button id="g-pic" class="wide">Add</button><button id="g-nopic" class="wide" hidden>Remove</button></span><input id="g-file" type="file" accept="image/*" hidden></div></div>
   <label>Team-mate<input id="g-mate" maxlength="10" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="A brother, a sister, a friend"></label>
-  <button id="g-done" class="big">Done</button>
+  <div class="pair" id="g-end"><button id="g-horn" class="plain">Horn</button><button id="g-done" class="big">Done</button></div>
 </section>
-<div id="cab" class="hud"><canvas id="driver" width="240" height="240" role="img" aria-label="Your driver. Tap for the horn"></canvas><div id="driver-name"></div></div>
+<div id="cab" class="hud"><canvas id="driver" width="320" height="320" role="img" aria-label="Your driver. Tap for the horn"></canvas><div id="driver-name"></div></div>
 <canvas id="party" aria-hidden="true"></canvas>
 <div id="place" class="hud"><b id="pos">6</b><span>/6</span><div id="lapno"></div></div>
 <div id="lap" class="hud"><div id="timer">0:00.000</div><div id="delta"></div><div id="sect"></div></div>
@@ -538,10 +540,14 @@ precision highp float; in vec2 q; out vec4 o; uniform sampler2D uA; void main(){
     const gl = this.gl, o = this.own?.[c.id]; if (!o) return; const u = this.use('sticker'), l = this.lampAt(c.x, c.y); gl.uniform1f(u.uClip, clip); gl.uniform3f(u.uLight, ...l.map(v => v * 1.35 + .02)); this.tex(u.uA, 1, this.artTex);
     gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE); gl.depthMask(false); gl.bindVertexArray(this.quad);
     const put = ([x, y, z], [a, b, d], [e, f, g], [cx, cy, cw, ch]) => { gl.uniform4f(u.uCut, cx / 1024, o.y + cy / 1024, cw / 1024, ch / 1024); gl.uniformMatrix4fv(u.uModel, false, M4.mul(m, new Float32Array([a, b, d, 0, e, f, g, 0, 0, 0, 0, 0, x, y, z, 1]))); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); };
-    for (const s of [1, -1]) { put([-.30, s * .915, .50], [-s * .25, 0, 0], [0, 0, .25], [0, 0, 256, 256]); if (o.name) put([.42, s * .917, .48], [-s * .47, 0, 0], [0, -s * .004, .125], [256, 0, 512, 128]); }
+    // With a picture on board, it takes the doors, the bonnet and a place beside the back plate. The number stays on the roof.
+    const face = [776, 268, 240, 240], aside = o.photo ? -.17 : 0, lit = (k, a) => gl.uniform3f(u.uLight, ...l.map(v => v * k + a));
+    // The picture glows a little, like a lit sign, so a face still reads on a dark quay.
+    if (o.photo) { lit(1.5, .42); put([1.20, 0, .803], [0, .28, 0], [-.272, 0, .045], face); put([-2.222, .575, .60], [0, -.185, 0], [0, 0, .185], face); for (const s of [1, -1]) put([-.31, s * .917, .51], [-s * .29, 0, 0], [0, 0, .29], face); lit(1.35, .02); }
+    for (const s of [1, -1]) { if (!o.photo) put([-.30, s * .915, .50], [-s * .25, 0, 0], [0, 0, .25], [0, 0, 256, 256]); if (o.name) put([.42, s * .917, .48], [-s * .47, 0, 0], [0, -s * .004, .125], [256, 0, 512, 128]); }
     put([-.24, 0, 1.268], [0, -.27, 0], [.27, 0, 0], [0, 0, 256, 256]);
-    if (o.name) { put([-2.215, 0, .60], [0, -.44, 0], [0, 0, .118], [256, 128, 512, 128]); put([.375, 0, 1.140], [0, .47, 0], [-.062, 0, .029], [0, 264, 768, 96]); }
-    else put([-2.215, 0, .60], [0, -.13, 0], [0, 0, .13], [0, 0, 256, 256]);
+    if (o.name) { put([-2.215, aside, .60], [0, -.44, 0], [0, 0, .118], [256, 128, 512, 128]); put([.375, 0, 1.140], [0, .47, 0], [-.062, 0, .029], [0, 264, 768, 96]); }
+    else put([-2.215, aside, .60], [0, -.13, 0], [0, 0, .13], [0, 0, 256, 256]);
     gl.depthMask(true); gl.disable(gl.BLEND);
   }
   rnd() { this.seed = (this.seed * 1664525 + 1013904223) >>> 0; return this.seed / 4294967296; }
@@ -762,7 +768,8 @@ precision highp float; in vec2 q; out vec4 o; uniform sampler2D uA; void main(){
       if (inCar) continue;
       const pop = 1 - (this.time - (this.pipes[c.id]?.pop ?? -9)) / .17; if (pop > 0 && pop <= 1 && ahead < .3) for (const y of [-.35, .35]) add(c.x - cy * 2.36 - sy * y, c.y - sy * 2.36 + cy * y, c.z + .29, .30 + .25 * pop, [1, .48, .12], 2.4 * pop);
       for (const y of [-.6, .6]) {
-        if (ahead > .1) add(c.x + cy * 2.2 - sy * y, c.y + sy * 2.2 + cy * y, c.z + .54, .5 + 1.7 * ahead, [1, .93, .8], 1.5 * ahead);
+        const near = this.parked && c.player ? .3 : 1;   // full beam would hide the bonnet in the garage
+        if (ahead > .1) add(c.x + cy * 2.2 - sy * y, c.y + sy * 2.2 + cy * y, c.z + .54, (.5 + 1.7 * ahead) * near, [1, .93, .8], (near < 1 ? .9 : 1.5) * ahead);
         const calm = .35 + .65 * Math.min(1, d / 30);
         if (ahead < 0) add(c.x - cy * 2.24 - sy * y, c.y - sy * 2.24 + cy * y, c.z + .8, c.brake > .05 ? .95 : .5, [1, .05, .025], (c.brake > .05 ? 1.1 : .4) * -ahead * calm);
       }
@@ -773,7 +780,7 @@ precision highp float; in vec2 q; out vec4 o; uniform sampler2D uA; void main(){
 
   draw(state, dt) {
     const gl = this.gl, { cars, camera: c } = state;
-    this.time = state.time;
+    this.time = state.time; this.parked = !!state.parked;
     this.weather(cars, dt);
     const cp = Math.cos(c.pitch), sp = Math.sin(c.pitch), cy = Math.cos(c.yaw), sy = Math.sin(c.yaw), cr = Math.cos(c.roll), sr = Math.sin(c.roll);
     const f = [cp * cy, cp * sy, sp], r0 = [sy, -cy, 0], u0 = [-sp * cy, -sp * sy, cp];
@@ -821,7 +828,7 @@ precision highp float; in vec2 q; out vec4 o; uniform sampler2D uA; void main(){
   }
 }
 
-// garage.js: the player's own car. Name, paint, stripe, number, under-lights and a team-mate, plus the cartoon driver, the horn and the finish-line paper.
+// garage.js: the player's own car. Name, paint, stripe, number, under-lights, a picture and a team-mate, plus the cartoon driver, the horn and the finish-line paper.
 // Everything typed here stays in this browser. A build can carry a starting set in SLIPWAY_PRESET, so one copy of the game can open as somebody's own.
 'use strict';
 const PAINTS = [['Red', '#e2401b'], ['Orange', '#e8801c'], ['Yellow', '#e9bb1f'], ['Green', '#1f8a4c'], ['Blue', '#1d5fc4'], ['Purple', '#6b2fa0'], ['Black', '#15171a'], ['Cream', '#e8e2d2']];
@@ -831,6 +838,12 @@ const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const tidy = s => String(s || '').replace(/[\u0000-\u001f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 10);
 const dark = h => { const [r, g, b] = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)); return r * .3 + g * .59 + b * .11 < 120; };
 
+// The picture lives under its own key in this browser. It is never sent anywhere. An empty entry means the player took it off.
+const Picture = {
+  key: 'slipway-six-picture',
+  read() { let kept = null; try { kept = localStorage.getItem(this.key); } catch { /* no storage here */ } const p = kept ?? globalThis.SLIPWAY_PRESET?.photo ?? ''; return /^data:image\/(jpeg|png|webp);base64,/.test(p) ? p : ''; },
+  write(p) { try { localStorage.setItem(this.key, p); } catch { /* still shown until the page closes */ } },
+};
 class Garage {
   constructor(game) {
     this.game = game; this.halyard = CARS[4]; const set = { ...STOCK, ...(globalThis.SLIPWAY_PRESET || {}), ...Memory.read().car };
@@ -841,8 +854,20 @@ class Garage {
     for (const key of ['name', 'mate']) { $('g-' + key).value = this.car[key]; $('g-' + key).oninput = e => this.set({ [key]: tidy(e.target.value) }); $('g-' + key).onkeydown = e => { if (e.key === 'Enter') e.target.blur(); }; }
     for (const [id, d] of [['g-less', -1], ['g-more', 1]]) $(id).onclick = () => this.set({ number: (this.car.number - 1 + d + 99) % 99 + 1 });
     $('driver').onpointerdown = e => { e.preventDefault(); this.horn(); }; $('g-horn').onclick = () => this.horn();
-    this.apply();
+    $('g-pic').onclick = () => $('g-file').click(); $('g-file').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) this.choose(f); }; $('g-nopic').onclick = () => { Picture.write(''); this.show(''); };
+    this.show(Picture.read());
     document.fonts?.ready.then(() => this.apply());
+  }
+  // Cut a square from the middle, a little high because faces sit high, and shrink it. The picture is not changed in any other way.
+  choose(file) {
+    const url = URL.createObjectURL(file), i = new Image(), done = say => { URL.revokeObjectURL(url); $('g-pic').textContent = say; };
+    i.onerror = () => done('Try another');
+    i.onload = () => { const c = document.createElement('canvas'), g = c.getContext('2d'), w = i.naturalWidth, h = i.naturalHeight, n = Math.min(w, h); c.width = c.height = 384; g.fillStyle = '#101417'; g.fillRect(0, 0, 384, 384); g.imageSmoothingQuality = 'high'; g.drawImage(i, (w - n) / 2, (h - n) * .38, n, n, 0, 0, 384, 384); const p = c.toDataURL('image/jpeg', .88); done('Change'); Picture.write(p); this.show(p); };
+    i.src = url;
+  }
+  show(p) {
+    this.pic = null; $('g-nopic').hidden = !p; $('g-pic').textContent = p ? 'Change' : 'Add'; this.apply(); if (!p) return;
+    const i = new Image(); i.onload = () => { this.pic = i; this.apply(); }; i.src = p;
   }
   set(o) { Object.assign(this.car, o); Memory.write({ car: this.car }); this.apply(); }
   // One place turns the choices into colours, names and stickers. The team-mate drives the same colours the other way round.
@@ -867,7 +892,8 @@ class Garage {
       }
       own[id] = { y: y / 1024, name: !!name };
     };
-    if (c.name || c.number !== 6) sheet(0, 5, c.name, c.number);
+    if (c.name || c.number !== 6 || this.pic) sheet(0, 5, c.name, c.number);
+    if (this.pic) { g.save(); g.beginPath(); g.arc(896, 388, 118, 0, 7); g.clip(); g.imageSmoothingQuality = 'high'; g.drawImage(this.pic, 776, 268, 240, 240); g.restore(); own[5].photo = true; }
     if (c.mate) sheet(512, 4, c.mate, 5);
     return { art: this.art, own };
   }
@@ -880,7 +906,9 @@ class Garage {
   }
   portrait(canvas, mood, steer, t) {
     const g = canvas.getContext('2d'), k = canvas.width / 200, { main, trim } = CARS[5], ink = '#12181c', ring = (x, y, r, c) => { g.fillStyle = c; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); };
-    g.setTransform(k, 0, 0, k, 0, 0); g.clearRect(0, 0, 200, 200); g.save(); g.beginPath(); g.arc(100, 100, 97, 0, 7); g.clip();
+    g.setTransform(k, 0, 0, k, 0, 0); g.clearRect(0, 0, 200, 200);
+    if (this.pic) { g.save(); g.beginPath(); g.arc(100, 100, 98, 0, 7); g.clip(); g.imageSmoothingQuality = 'high'; g.drawImage(this.pic, 0, 0, 200, 200); g.restore(); if (mood === 'wow' || mood === 'win') { g.strokeStyle = trim; g.lineWidth = 7 + Math.sin(t * 14) * 3; g.beginPath(); g.arc(100, 100, 94, 0, 7); g.stroke(); } return; }
+    g.save(); g.beginPath(); g.arc(100, 100, 97, 0, 7); g.clip();
     g.fillStyle = mood === 'splash' ? '#17506b' : '#17333c'; g.fillRect(0, 0, 200, 200);
     g.fillStyle = main; g.beginPath(); g.ellipse(100, 208, 84, 48, 0, 0, 7); g.fill(); g.fillStyle = trim; g.fillRect(88, 160, 24, 50);
     g.translate(100, 100 + Math.sin(t * 9) * 1.2); g.rotate(-steer * .13 + (mood === 'dizzy' ? Math.sin(t * 7) * .10 : 0));
@@ -1077,7 +1105,7 @@ class Game {
     const s = this.state, me = s.cars[PLAYER];
     // The mirror sits at the road under the player, so puddles line up.
     if (me.status !== 1) this.level = me.z;
-    this.view.draw({ cars: s.cars, camera: s.camera, mode: this.idle ? 0 : this.mode, time: this.time, level: this.level || 0, rewinding: s.rewinding, line: this.options.line && !this.idle && s.phase < 2 && me.status === 0 && !me.finished, dash: { rpm: me.rpm, gear: me.gear, speed: me.speed, position: s.position, lap: clock(s.lap) } }, this.screen === 'pause' ? 0 : dt);
+    this.view.draw({ cars: s.cars, camera: s.camera, mode: this.idle ? 0 : this.mode, parked: this.idle, time: this.time, level: this.level || 0, rewinding: s.rewinding, line: this.options.line && !this.idle && s.phase < 2 && me.status === 0 && !me.finished, dash: { rpm: me.rpm, gear: me.gear, speed: me.speed, position: s.position, lap: clock(s.lap) } }, this.screen === 'pause' ? 0 : dt);
   }
   drawMap() {
     const c = $('map'), g = c.getContext('2d'), p = this.core.path, xs = p.map(q => q[0]), ys = p.map(q => q[1]), x0 = Math.min(...xs), y0 = Math.min(...ys), k = Math.min(392 / (Math.max(...xs) - x0), 262 / (Math.max(...ys) - y0));
