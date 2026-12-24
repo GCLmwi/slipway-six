@@ -1192,7 +1192,7 @@ async function unpack(id) {
   addEventListener('beforeinstallprompt', e => { e.preventDefault(); go.hidden = false; go.onclick = async () => { e.prompt(); await e.userChoice; go.hidden = true; }; });
   addEventListener('appinstalled', () => { go.hidden = true; });
 })();
-navigator.serviceWorker?.register('sw.js').catch(e => console.warn('No offline copy:', e.message));
+navigator.serviceWorker?.register('sw.js').then(r => r.update()).catch(e => console.warn('No offline copy:', e.message));
 </script>
 </body>
 </html>
