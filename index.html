@@ -93,9 +93,9 @@ input{font:600 20px/1.2 inherit;font-family:inherit;width:100%;min-height:46px;p
 #go-fast{right:max(26px,var(--r));bottom:22px;text-align:right;width:250px}#speed{font-size:84px;line-height:.85;font-weight:700}#go-fast em{font-style:normal}#gear{font-size:44px;font-weight:700;margin-left:14px}#rev,#charge{transform:scaleX(0)}#rev.hot{background:var(--red)}#go-fast .bar{margin-top:9px}#boostbar{height:14px;border-radius:7px}#charge{background:var(--gold)}.boosty.full #charge{background:#ffe08a}#go-fast small{display:block;margin-top:3px;color:var(--ink)}
 #cab{left:max(26px,var(--l));top:206px;width:100px;pointer-events:auto}#driver{width:100%;display:block;touch-action:none;cursor:pointer;border-radius:50%;box-shadow:0 0 0 3px rgba(244,239,226,.8)}
 #tapebox{left:50%;bottom:24px;transform:translateX(-50%);width:230px;text-align:center;font-size:15px}#tape{transform:scaleX(0)}#tapebox .bar{margin-top:5px}.rewinding #tape{background:#8fd3ff}
-#say{left:0;right:0;top:22%;text-align:center}#msg{font-size:clamp(38px,6vw,64px);line-height:1;font-weight:700}#sub{font-size:21px;font-weight:600}
-/* See-through and up in the sky, so the warning never covers the road. On touch screens the brake button lights up too. */
-#brake{position:fixed;z-index:1;left:50%;top:25%;transform:translateX(-50%);padding:2px 16px;border-radius:6px;border:2px solid rgba(255,96,62,.75);color:rgba(255,226,216,.95);text-shadow:0 1px 5px rgba(0,0,0,.9);font-weight:700;font-size:20px;opacity:0;transition:opacity .08s;pointer-events:none}[data-screen=race] #brake.on{opacity:1}.telling #brake.on{opacity:0}.cockpit #brake{top:35%}.cockpit #say{top:27.5%}
+#say{left:0;right:0;top:22%;text-align:center}#msg{font-size:clamp(38px,6vw,64px);line-height:1;font-weight:700}#sub{font-size:21px;font-weight:600;text-wrap:balance}
+/* See-through and up in the sky, on a line of its own below the tips, so the warning never covers the road. On touch screens the brake button lights up too. */
+#brake{position:fixed;z-index:1;left:50%;top:max(25%,calc(22% + 32px));transform:translateX(-50%);padding:2px 16px;border-radius:6px;border:2px solid rgba(255,96,62,.75);color:rgba(255,226,216,.95);text-shadow:0 1px 5px rgba(0,0,0,.9);font-weight:700;font-size:20px;opacity:0;transition:opacity .08s;pointer-events:none}[data-screen=race] #brake.on{opacity:1}.telling #brake.on{opacity:0}.cockpit #brake{top:35%}.cockpit #say{top:27.5%}
 /* The dash already shows speed, gear and revs. */
 body.cockpit:not(.coarse) #go-fast>:not(#boostbar):not(small){display:none}
 /* touch */
@@ -110,7 +110,7 @@ body.cockpit:not(.coarse) #go-fast>:not(#boostbar):not(small){display:none}
 .touch #go-fast{right:calc(var(--r) + 222px);bottom:18px;width:130px}.touch #speed{font-size:46px}.touch #gear{font-size:26px;margin-left:8px}.touch #boostbar,.touch #go-fast small{display:none}
 /* inside the car, keep clear of the mirror */
 @media(orientation:landscape){.cockpit #lap{left:45%;transform:none;text-align:left}}
-@media(orientation:portrait){.cockpit #say{left:33%;top:26.5%}}
+@media(orientation:portrait){.cockpit #say{left:33%;top:max(26.5%,198px)}.cockpit #brake{top:max(35%,248px)}}
 /* phones held sideways */
 @media(max-height:520px){
 .cover{gap:8px}h1{font-size:38px}h2{font-size:25px}.head .up{width:40px;height:40px;font-size:17px}.big{min-height:46px;font-size:20px;padding:0 24px}.plain{min-height:42px;padding:0 15px}.foot p{font-size:14px;line-height:1.25}
@@ -123,7 +123,7 @@ body.cockpit:not(.coarse) #go-fast>:not(#boostbar):not(small){display:none}
 #prize>.panel,#standings>.panel{margin-left:var(--l);padding:14px 18px;gap:6px;width:min(400px,52vw)}#p-name{font-size:32px}#p-note{font-size:16px}#p-from{font-size:16px}#p-pic{height:88px}#st-table td{font-size:14px;padding:2px 7px}
 #load h2{font-size:28px}#load h2,#load p{padding:0 16px}#load div{padding-bottom:12px;width:min(360px,92vh)}#ld-pic{margin-bottom:8px}
 #pause>.panel{padding:18px 22px;gap:12px}#results{padding-block:8px}#results>.panel{padding:12px 20px;gap:7px}.both{gap:6px 26px}#results .row{flex-wrap:nowrap;gap:8px}#results .big,#results .plain{white-space:nowrap;padding:0 clamp(9px,2vw,20px)}#results h2{font-size:25px}#detail{font-size:14px}#rows{gap:0;font-size:14px;line-height:1.35}#total{font-size:30px}.sum{font-size:16px;margin-top:3px;padding-top:2px}#lv-name{font-size:16px}.lv{margin-top:3px;gap:2px}#lv-next{font-size:12px;line-height:1.2}#table td{padding:2.500px 8px;font-size:14px}
-#brake{top:21%;font-size:15px;padding:0 11px;border-width:1.5px}#say{top:66px}#msg{font-size:24px}#sub{font-size:15px}
+#brake{top:max(21%,90px);font-size:15px;padding:0 11px;border-width:1.5px}#say{top:66px}#msg{font-size:24px}#sub{font-size:15px}
 .touch .pads .p{left:var(--l);right:auto;top:max(10px,env(safe-area-inset-top));width:46px;height:46px}.touch #cab{left:calc(var(--l) + 58px);top:max(9px,env(safe-area-inset-top));width:50px}.touch #place{left:calc(var(--l) + 120px);top:max(9px,env(safe-area-inset-top));font-size:13px;line-height:1.2}.touch #place b{font-size:40px}.touch #place .of{font-size:17px}.touch #lapno{position:fixed;left:calc(var(--l) + 3px);top:calc(max(9px,env(safe-area-inset-top)) + 53px)}.touch #loot{position:fixed;left:calc(var(--l) + 70px);top:calc(max(9px,env(safe-area-inset-top)) + 52px);font-size:14px;line-height:1.3}.touch #loot .ic{font-size:12px}
 .touch #timer{font-size:30px}.touch #lap{font-size:14px;line-height:1.25}.touch #sect{display:none}.touch #field{right:var(--r);top:max(9px,env(safe-area-inset-top));width:158px;font-size:13px}.touch #order li{padding:1px 8px}.touch #order .far{display:none}.touch #map{display:none}
 #steer{width:190px;height:88px;bottom:16px}.pads .g{width:94px;height:94px;bottom:16px}.pads .b{width:80px;height:80px;bottom:16px;right:calc(var(--r) + 104px)}.pads .x{width:72px;height:72px;bottom:118px;right:calc(var(--r) + 11px)}.pads .w,.pads .v{width:58px;height:58px;bottom:114px}.pads .v{left:calc(var(--l) + 68px)}.pads .l,.pads .r{width:84px;height:84px;bottom:16px}.pads .r{left:calc(var(--l) + 96px)}
@@ -136,7 +136,7 @@ h1{font-size:44px}h2{font-size:28px}#home{grid-template:auto auto 1fr auto/1fr;p
 #garage{align-items:end}#garage>.panel{width:100%;height:56%;padding:12px var(--r) var(--b) var(--l);gap:9px}#garage .head h2{font-size:22px}#garage .head .up{width:40px;height:40px}.rack{grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:7px}.card{min-height:80px;font-size:15px}.chips button{width:38px;height:38px}.chips{gap:7px}
 #prize,#standings{align-items:end}#prize>.panel,#standings>.panel{width:auto;margin:0;border-radius:14px 14px 0 0;padding:20px var(--r) max(20px,var(--b)) var(--l)}#p-name{font-size:36px}#p-pic{height:120px}#st-table td{padding:4px 8px;font-size:16px}
 #results>.panel{padding:16px}.both{grid-template-columns:1fr}#results .row,#pause .row{gap:8px}#results .big,#pause .big{flex:1 1 100%}#results .plain,#pause .plain{flex:1 1 auto;padding:0 10px}#table td{padding:3px 6px;font-size:15px}
-#say{top:206px}#msg{font-size:32px}#sub{font-size:17px;padding:0 24px}#brake{top:30%;font-size:17px}.cockpit #sub{padding:0 10px}
+#say{top:200px}#msg{font-size:32px}#sub{font-size:17px;padding:0 24px}#brake{top:max(30%,226px);font-size:16px;padding:0 12px;border-width:1.5px}.cockpit #sub{padding:0 10px}
 .touch #place{left:calc(var(--l) + 66px);top:var(--t)}.touch #place b{font-size:52px}.touch #place .of{font-size:20px}.touch #cab{left:var(--l);top:calc(var(--t) + 4px);width:56px}.touch #lap{left:auto;right:calc(var(--r) + 60px);transform:none;text-align:right}.touch #timer{font-size:28px}.touch #sect{display:none}.touch .pads .p{right:var(--r);left:auto;top:var(--t);width:48px;height:48px}.touch #field{top:calc(var(--t) + 104px);right:var(--r);width:158px;font-size:13px}.touch #order .far{display:none}.touch #map{left:var(--l);top:calc(var(--t) + 104px);width:120px;height:83px}
 #steer{width:min(178px,40vw);height:92px;bottom:max(22px,var(--b))}.pads .g{width:92px;height:92px;bottom:max(22px,var(--b))}.pads .b{width:74px;height:74px;right:calc(var(--r) + 100px);bottom:max(22px,var(--b))}.pads .x{right:calc(var(--r) + 10px);bottom:128px}.pads .w,.pads .v{bottom:128px;width:62px;height:62px}.pads .v{left:calc(var(--l) + 72px)}.pads .l,.pads .r{width:min(80px,19vw);height:min(80px,19vw)}.pads .r{left:calc(var(--l) + 21vw)}
 .touch #go-fast{right:auto;left:calc(50% + 21px);transform:translateX(-50%);bottom:128px;width:96px;text-align:center}.touch #speed{font-size:36px;display:block}.touch #gear{font-size:20px}}
@@ -2070,7 +2070,7 @@ class Screens {
 
 // game.js: the loop, the race and the controls. It feeds the C++ core sixty times a second, draws the result and hands out what a race has won.
 const RACING = new Set(['race', 'pause', 'results']), COVERED = new Set(['setup', 'cups', 'trophies', 'settings', 'drivers']);   // pages that hide most of the boathouse
-const WET = ['In the harbour', 'In the sea', 'In the fjord'], SOFT = [60, 30, 45];   // a buzz for a knock, a find and a boost, in milliseconds
+const EASY = 'Slower now. The car helps you brake', WET = ['In the harbour', 'In the sea', 'In the fjord'], SOFT = [60, 30, 45];   // a buzz for a knock, a find and a boost, in milliseconds
 const breath = (n = 1) => new Promise(done => { const go = () => n-- > 0 ? requestAnimationFrame(go) : done(); go(); });
 
 class Hands {
@@ -2276,14 +2276,19 @@ class Game {
     const over = me.finished || s.phase === 2 || me.dnf; if (over && !this.paid && this.screen === 'race') { this.pay(s, me); this.show('results'); } else if (!over && this.paid) this.unpay();
     if (this.screen === 'results' && over) { const key = cars.map(c => +c.finished).join(''); if (key !== this.homeKey) { this.homeKey = key; const rows = $('table').rows; this.paid.order.forEach((id, n) => { const c = s.cars[id], cell = rows[n]?.cells[2]; if (cell && c.finished && cell.textContent === 'On its way') cell.textContent = `+${(c.finishTime - s.cars[this.paid.order[0]].finishTime).toFixed(2)}`; }); } }
   }
-  // The few words over the road, and the first tips a new driver needs.
+  // The first tips a new driver needs: from, to and the words. Each fits on one line of an upright phone, because the Brake sign hangs just below.
+  tips(held) {
+    const touch = this.touch, steer = { pad: 'Slide your thumb on the pad to steer', keys: 'Hold Left or Right to steer', tilt: 'Turn the phone like a wheel' }[this.options.steer];
+    return [[2.5, 7, touch ? steer : 'Arrow keys drive. Follow the line'], [9, 14, `Grab the ${PLACES[this.plan.place].finds}. They fill your boost`], [16, 22, touch ? 'Press Boost on a straight' : 'Press Shift on a straight to boost'], [26, 32, `Mistake? ${held} and try again`]];
+  }
+  // The few words over the road.
   telling(s, me, held) {
-    const help = this.options.assists, touch = this.touch, rec = this.drivers.me.rec, find = PLACES[this.plan.place];
+    const help = this.options.assists, rec = this.drivers.me.rec;
     if (s.rewinding) return ['Rewinding', s.tape > .05 ? `${this.plan.solo ? 'Your car' : 'Every car'}. ${s.tape.toFixed(1)} s of tape left` : 'That is as far back as it goes'];
     if (s.phase === 0) return [s.roll > 1.8 ? 'Ready' : s.roll > .9 ? 'Steady' : 'Nearly', rec.races < 2 ? 'The car rolls to the line by itself' : '']; if (me.status === 1 && !me.dnf) return [WET[this.plan.place], help ? 'Hang on, winding back' : `${held} to undo it`];
-    if (this.mind > 4.5 && s.phase === 1 && !me.finished) return ['', 'Slower this time. The car helps you brake'];
+    if (this.mind > 4.5 && s.phase === 1 && !me.finished) return ['', EASY];
     if (s.stall > 0 && !me.finished) return ['Engine stalled', `It catches as you slow. ${held} to undo the hit`]; if (s.clock < 1.1 && s.phase === 1) return ['Go', help === 2 ? 'Hold the gas to go faster' : this.options.line ? 'Follow the arrows. Bars mean brake' : '']; if (s.wrongWay && !me.finished) return ['Wrong way', `Turn round, or ${held.toLowerCase()}`];
-    if (s.phase === 1 && !me.finished && rec.races < 3 && s.clock < 45) { const tips = [[2.5, 7, touch ? { pad: 'Slide your thumb on the pad to steer', keys: 'Hold Left or Right to steer', tilt: 'Turn the phone like a wheel' }[this.options.steer] : 'Arrow keys drive. Follow the line'], [9, 14, `Drive through the ${find.finds}. They fill your boost`], [16, 22, touch ? 'Press Boost on a straight' : 'Press Shift on a straight to boost'], [26, 32, `Mistake? ${held} and try again`]]; for (const [a, b, t] of tips) if (s.clock > a && s.clock < b) return ['', t]; } return ['', ''];
+    if (s.phase === 1 && !me.finished && rec.races < 3 && s.clock < 45) { for (const [a, b, t] of this.tips(held)) if (s.clock > a && s.clock < b) return ['', t]; } return ['', ''];
   }
 
   // ---- The loop ----
