@@ -286,7 +286,7 @@ vec3 glint(vec2 p,vec3 V,float dist){
 vec3 fogged(vec3 c,vec3 p){
   vec3 v=p-uCam; float r=length(v); vec3 d=v/max(r,.001);
   float f=1.-exp(-r*FOGN-pow(r*FOGF,2.));
-  return mix(c,skyBase(vec3(d.xy,max(d.z,.015)))*.92,f);
+  return clamp(mix(c,skyBase(vec3(d.xy,max(d.z,.015)))*.92,f),0.,60.);   // one impossible dot would spread through a wet road's reflections
 }
 `;
 
@@ -364,10 +364,11 @@ vec2 rings(vec2 p){                             // raindrop rings on standing wa
   return s;
 }
 void main(){
+  vec4 kCol=clamp(vCol,0.,1.), kLit=clamp(vLit,0.,4.);   // a sliver seen edge-on can guess wildly at its colour and light
   vec3 V=uCam-vPos; float dist=length(V); V/=dist; vec3 N=normalize(vNrm);
   if(dot(N,V)<0.&&uMat!=0) N=-N;
-  vec3 base=vCol.rgb; float ao=vLit.a, wet=vCol.a, far=smoothstep(90.,10.,dist);
-  vec3 light=mix(DOWN,UP,N.z*.5+.5)*(.35+.65*ao)+vLit.rgb*.62;
+  vec3 base=kCol.rgb; float ao=kLit.a, wet=kCol.a, far=smoothstep(90.,10.,dist);
+  vec3 light=mix(DOWN,UP,N.z*.5+.5)*(.35+.65*ao)+kLit.rgb*.62;
   float grain=uDetail>.5?noise(vPos.xy*9.)*.6+noise(vPos.xy*31.)*.4:.5, patchy=fbm(vPos.xy*.21), flat_=smoothstep(.55,.95,N.z), nv=clamp(dot(N,V),0.,1.);
   float pool=smoothstep(.42,.86,wet+(patchy-.5)*.30)*flat_, fres=.022+.978*pow(1.-nv,5.);
 #if SNOW
@@ -385,7 +386,7 @@ void main(){
   vec3 c=base*light;
 #if DAY
   // Tar shines a little towards the sun.
-  vec3 H=normalize(V+SUN); c+=SUNC*pow(max(0.,dot(N,H)),uMat==0?26.:60.)*(uMat==0?.10+.10*grain:.05)*flat_*clamp(vLit.g*.6,0.,1.)*under;
+  vec3 H=normalize(V+SUN); c+=SUNC*pow(max(0.,dot(N,H)),uMat==0?26.:60.)*(uMat==0?.10+.10*grain:.05)*flat_*clamp(kLit.g*.6,0.,1.)*under;
 #endif
 #if WET
   if(flat_>.01){
@@ -417,11 +418,12 @@ in vec3 vPos; in vec3 vNrm; centroid in vec4 vCol; centroid in vec4 vLit;
 out vec4 o;
 uniform int uMat; uniform float uDetail;
 void main(){
+  vec4 kCol=clamp(vCol,0.,1.), kLit=clamp(vLit,0.,4.);
   vec3 V=uCam-vPos; float dist=length(V); V/=dist; vec3 N=normalize(vNrm); float facing=dot(N,V); if(facing<0.) N=-N;
-  vec3 base=vCol.rgb, c;
+  vec3 base=kCol.rgb, c;
   if(uMat==6){ c=base*LAMP*(.35+.65*clamp(abs(facing)*1.4,0.,1.)); }
   else {
-    vec3 light=mix(DOWN,UP,N.z*.5+.5)*(.35+.65*vLit.a)+vLit.rgb*.62+rows(vPos,N)*.8;
+    vec3 light=mix(DOWN,UP,N.z*.5+.5)*(.35+.65*kLit.a)+kLit.rgb*.62+rows(vPos,N)*.8;
     float fr=pow(1.-clamp(abs(facing),0.,1.),5.); vec3 R=reflect(-V,N), env=skyBase(vec3(R.xy,abs(R.z)))*(R.z<0.?.35:1.);
     if(uMat==15){
 #if DAY
@@ -485,15 +487,16 @@ vec3 around(vec3 R){
   return c;
 }
 void main(){
+  vec4 kCol=clamp(vCol,0.,1.), kLit=clamp(vLit,0.,4.);
   if(uInside<0.&&vLocal.x<uCabin.x&&vLocal.x>-1.4&&abs(vLocal.y)<uCabin.y&&vLocal.z>uCabin.z) discard;
   vec3 V=uCam-vPos; float dist=length(V); V/=dist; vec3 N=normalize(vNrm); if(dot(N,V)<0.) N=-N;
-  vec3 base=vCol.rgb,c=vec3(0); float alpha=1., nv=clamp(dot(N,V),0.,1.), fr=pow(1.-nv,5.);
+  vec3 base=kCol.rgb,c=vec3(0); float alpha=1., nv=clamp(dot(N,V),0.,1.), fr=pow(1.-nv,5.);
   if(uGhost>0.){ float rim=pow(1.-nv,1.6); o=vec4(mix(vec3(.10,.42,.62),vec3(.55,.92,1.),rim)*1.1,uGhost*(.16+.70*rim)); return; }
   if(uMat==6) c=base*LAMP*(.45+.55*nv);
   else if(uMat==12) c=vec3(1.,.035,.02)*(DAY==1?.55:1.1)+vec3(1.,.035,.02)*uBrake*4.2;
   else if(uMat==13) c=vec3(1.,.95,.85)*(DAY==1?1.6:8.)*uGlow;
   else {
-    vec3 light=mix(DOWN,UP,N.z*.5+.5)*(.35+.65*vLit.a), R=reflect(-V,N), lamps=vec3(0), gl=vec3(0);
+    vec3 light=mix(DOWN,UP,N.z*.5+.5)*(.35+.65*kLit.a), R=reflect(-V,N), lamps=vec3(0), gl=vec3(0);
     for(int i=0;i<3;i++){ if(uLampP[i].w<=0.) continue;
       vec3 l=uLampP[i].xyz-vPos; float d2=dot(l,l); l/=sqrt(d2); vec3 e=uLampC[i]*uLampP[i].w*62./(d2+14.);
       lamps+=e*max(0.,dot(N,l)); gl+=e*pow(max(0.,dot(R,l)),220.)*9.;
@@ -504,7 +507,7 @@ void main(){
     light+=lamps*.62+rows(vPos,N)*.8;
     vec3 env=around(R);
     if(uMat==9){                                // clear-coated paint
-      vec3 m=vCol.rgb/max(1e-3,vCol.r+vCol.g+vCol.b); float dark=m.b;
+      vec3 m=kCol.rgb/max(1e-3,kCol.r+kCol.g+kCol.b); float dark=m.b;
       base=uPaint[0]*m.r+uPaint[1]*m.g+vec3(.016,.017,.019)*m.b; float coat=(.055+.945*fr);
       vec4 ink=uPrint>0.?printed():vec4(0); base=mix(base,ink.rgb,ink.a); int finish=ink.a>.5?0:uFinish;
       float bead=0.;
@@ -528,7 +531,7 @@ void main(){
     else { base*=.88+.22*noise(vPos.xy*2.+vPos.z*3.); c=base*light+env*(.045+.6*fr)*.55; }
   }
   if(uInside>.5) alpha=0.;
-  o=vec4(alpha>.5?fogged(c,vPos):c,alpha);
+  o=vec4(alpha>.5?fogged(c,vPos):clamp(c,0.,60.),alpha);
 }`;
 
 // A car's shadow, pressed flat on the road, and rubber or snow tracks behind its wheels.
@@ -590,7 +593,8 @@ vec2 slope(vec2 p,float d){
   return s;
 }
 void main(){
-  vec3 v=uCam-vPos; float d=length(v); vec3 V=v/d; vec2 s=slope(vPos.xy,d)*(DAY==1?.12:.16)*(1.-vCol.b*.985);
+  vec4 kCol=clamp(vCol,0.,1.);
+  vec3 v=uCam-vPos; float d=length(v); vec3 V=v/d; vec2 s=slope(vPos.xy,d)*(DAY==1?.12:.16)*(1.-kCol.b*.985);
   vec3 N=normalize(vec3(-s,1.));
   float f=.02+.98*pow(1.-clamp(dot(N,V),0.,1.),5.);
   vec3 R=reflect(-V,N), m; R.z=abs(R.z)+.01;
@@ -601,18 +605,18 @@ void main(){
   }
 #if DAY
   // Clear water: sand shows through the shallows, then turquoise, then deep blue.
-  float shal=vCol.r+(noise(vPos.xy*.05)-.5)*.10*vCol.r; vec3 lit=UP+SUNC*.62*SUN.z;
+  float shal=kCol.r+(noise(vPos.xy*.05)-.5)*.10*kCol.r; vec3 lit=UP+SUNC*.62*SUN.z;
   vec3 body=mix(vec3(.006,.075,.16),vec3(.02,.33,.38),smoothstep(.02,.62,shal)); body=mix(body,vec3(.34,.50,.40),smoothstep(.66,1.,shal));
   float web=noise(vPos.xy*.9+s*9.+uTime*.25)*noise(vPos.xy*1.15-s*7.-uTime*.2); body*=1.+(web*2.6-.55)*.55*smoothstep(.45,.95,shal)*smoothstep(160.,20.,d);
   vec3 c=mix(body*lit*.95,m*.95,clamp(f*1.05,0.,1.));
   c+=SUNC*pow(max(0.,dot(normalize(R),SUN)),240.)*9.;
   // Surf creeps up the sand and slides back.
-  float edge=vCol.g+(noise(vPos.xy*.22+uTime*.06)-.5)*.34+.10*sin(uTime*.7+noise(vPos.xy*.03)*9.);
+  float edge=kCol.g+(noise(vPos.xy*.22+uTime*.06)-.5)*.34+.10*sin(uTime*.7+noise(vPos.xy*.03)*9.);
   float foam=smoothstep(.40,.50,edge)*smoothstep(.98,.70,edge)*(.45+.75*noise(vPos.xy*2.3+uTime*.3)); c=mix(c,vec3(.95,.97,.96)*lit*.62,clamp(foam,0.,.92)*smoothstep(900.,200.,d));
 #elif SNOW
   vec3 deep=vec3(.004,.014,.024); vec3 c=mix(deep,m*.92,clamp(f*1.15,0.,1.));
-  if(vCol.b>.01){                               // ice: snow blown into patches, dark glassy lanes, long cracks
-    float cut=vCol.b+(fbm(vPos.xy*.11)-.5)*.9, ice=smoothstep(.44,.50,cut), n=fbm(vPos.xy*.055+3.), blown=smoothstep(.42,.60,n+(fbm(vPos.xy*.6)-.5)*.25);
+  if(kCol.b>.01){                               // ice: snow blown into patches, dark glassy lanes, long cracks
+    float cut=kCol.b+(fbm(vPos.xy*.11)-.5)*.9, ice=smoothstep(.44,.50,cut), n=fbm(vPos.xy*.055+3.), blown=smoothstep(.42,.60,n+(fbm(vPos.xy*.6)-.5)*.25);
     float crack=smoothstep(.030,.0,abs(noise(vPos.xy*.075+7.)-.5))+smoothstep(.022,.0,abs(noise(vPos.xy*.21+noise(vPos.xy*.08)*2.)-.5))*.7;
     vec3 lit=UP+SUNC*.62*SUN.z, glass=mix(vec3(.05,.11,.16)*lit*2.+vec3(.25,.38,.46)*crack*lit,m,clamp(.12+f*1.4,0.,.85));
     c=mix(c,mix(glass,vec3(.70,.79,.92)*lit,blown*.92),ice);
@@ -1835,7 +1839,7 @@ class Garage {
     i.src = url;
   }
   keep(p) { Picture.write(this.game.drivers.who, p); this.show(p); }
-  show(p) { this.pic = null; this.has = !!p; const done = () => { this.dress(); this.draw(); }; done(); if (!p) return; const i = new Image(), who = this.game.drivers.who; i.onload = () => { if (who === this.game.drivers.who) { this.pic = i; done(); } }; i.src = p; }
+  show(p) { this.pic = null; this.has = !!p; const done = () => { this.dress(); this.draw(); }; done(); if (!p) return; const i = new Image(), who = this.game.drivers.who; i.onload = () => { if (who === this.game.drivers.who) { this.pic = i; done(); if (this.game.screen === 'home') this.game.ui?.home(); } }; i.src = p; }
 
   // ---- The garage screen ----
   open(tab = this.tab) { this.tab = tab; this.trying = null; this.say = ''; this.dress(); this.draw(); }
